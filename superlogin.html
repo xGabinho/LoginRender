@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <title>S.H.I.E.L.D. — Avengers Initiative</title>
+    <style>
+        :root {
+            --blue:      #0A84FF;
+            --blue-dark: #003A8C;
+            --blue-deep: #000B1E;
+            --gold:      #C8A951;
+            --gold-glow: #FFD86B;
+            --red:       #C0392B;
+            --white:     #E8F4FF;
+            --cyan:      #00D4FF;
+            --dim:       rgba(10,132,255,0.12);
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; cursor:none !important; }
+
+        body {
+            background: #000612;
+            font-family: 'Exo 2', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* ═══════════════════════════════════════
+           FONDO ÉPICO
+        ═══════════════════════════════════════ */
+        .bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        /* Ciudad de noche con skyline */
+        .city-sky {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 30% 0%, #001240 0%, #000612 55%),
+                radial-gradient(ellipse at 80% 20%, #0a0025 0%, transparent 50%);
+        }
+
+        /* Nubes de tormenta */
+        .storm-cloud {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            animation: cloudDrift ease-in-out infinite;
+        }
+
+        /* Grid de HUD */
+        .hud-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(10,132,255,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(10,132,255,0.04) 1px, transparent 1px);
+            background-size: 60px 60px;
+            animation: gridPulse 6s ease-in-out infinite;
+        }
+        @keyframes gridPulse {
+            0%,100% { opacity:0.5; }
+            50% { opacity:1; }
+        }
+
+        /* Anillos de energía / portal */
+        .energy-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(10,132,255,0.15);
+            animation: ringExpand linear infinite;
+            transform: translate(-50%,-50%);
+        }
+        @keyframes ringExpand {
+            0% { transform:translate(-50%,-50%) scale(0.2); opacity:0.8; }
+            100% { transform:translate(-50%,-50%) scale(3.5); opacity:0; }
+        }
+
+        /* Relámpagos de Thor */
+        .lightning-svg {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            opacity: 0;
+            animation: boltFlash 9s ease-in-out infinite;
+        }
+        @keyframes boltFlash {
+            0%,84%,100% { opacity:0; }
+            85% { opacity:0.9; }
+            86% { opacity:0; }
+            87% { opacity:0.6; }
+            88%,100% { opacity:0; }
+        }
+
+        /* Skyline de Nueva York */
+        .skyline {
+            position: absolute;
+            bottom: 0;
+            left: 0; right: 0;
+        }
+
+        /* Partículas de energía */
+        .particles { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: particleRise linear infinite;
+        }
+        @keyframes particleRise {
+            0% { transform:translateY(100vh) scale(0); opacity:0; }
+            15% { opacity:1; }
+            85% { opacity:0.5; }
+            100% { transform:translateY(-15vh) scale(0.5); opacity:0; }
+        }
+
+        /* Escáner horizontal */
+        .hud-scanner {
+            position: absolute;
+            left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(to right, transparent, rgba(0,212,255,0.4), rgba(10,132,255,0.6), rgba(0,212,255,0.4), transparent);
+            animation: scannerMove 8s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes scannerMove {
+            0% { top:0; opacity:0; }
+            5% { opacity:1; }
+            95% { opacity:1; }
+            100% { top:100%; opacity:0; }
+        }
+
+        /* Texto HUD de fondo */
+        .hud-text-bg {
+            position: absolute;
+            font-family: 'Orbitron', monospace;
+            font-size: 0.55rem;
+            color: rgba(10,132,255,0.06);
+            letter-spacing: 2px;
+            line-height: 1.8;
+            top: 5%;
+            right: 3%;
+            width: 200px;
+            word-break: break-all;
+            pointer-events: none;
+            animation: hudTextFlicker 4s ease-in-out infinite;
+        }
+        @keyframes hudTextFlicker {
+            0%,100% { opacity:0.5; }
+            50% { opacity:1; }
+        }
+
+        /* ═══════════════════════════════════════
+           CURSOR — ESCUDO CAPITÁN AMÉRICA
+        ═══════════════════════════════════════ */
+        #cursor-shield {
+            position: fixed;
+            pointer-events: none;
+            z-index: 99999;
+            top: 0; left: 0;
+            transform: translate(-50%,-50%);
+        }
+        #cursor-shield svg {
+            width: 36px;
+            height: 36px;
+            animation: shieldBob 2s ease-in-out infinite;
+            filter: drop-shadow(0 0 6px rgba(10,132,255,0.8));
+            transition: filter 0.1s;
+        }
+        #cursor-shield.clicking svg {
+            animation: shieldSpin 0.3s linear infinite;
+            filter: drop-shadow(0 0 16px rgba(200,169,81,1)) drop-shadow(0 0 30px rgba(10,132,255,0.6));
+        }
+        @keyframes shieldBob {
+            0%,100% { transform: rotate(-8deg) scale(1); }
+            50% { transform: rotate(8deg) scale(1.05); }
+        }
+        @keyframes shieldSpin {
+            to { transform: rotate(360deg) scale(1.15); }
+        }
+
+        #cursor-trail {
+            position: fixed;
+            pointer-events: none;
+            z-index: 99998;
+            top: 0; left: 0;
+            width: 14px; height: 14px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0,212,255,0.5), transparent);
+            transform: translate(-50%,-50%);
+            transition: left 0.13s ease, top 0.13s ease;
+        }
+
+        /* ═══════════════════════════════════════
+           WRAPPER Y CARD
+        ═══════════════════════════════════════ */
+        .page-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 520px;
+            padding: 1rem;
+        }
+
+        /* Banda superior */
+        .top-band {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 18px;
+            animation: slideDown 0.7s ease both;
+        }
+        @keyframes slideDown {
+            from { opacity:0; transform:translateY(-24px); }
+            to { opacity:1; transform:translateY(0); }
+        }
+        .band-line { flex:1; height:1px; background:linear-gradient(to right, transparent, var(--cyan), transparent); }
+        .band-label {
+            font-family: 'Orbitron', monospace;
+            font-size: 0.55rem;
+            letter-spacing: 4px;
+            color: var(--cyan);
+            white-space: nowrap;
+            text-shadow: 0 0 10px rgba(0,212,255,0.5);
+        }
+
+        /* Card principal */
+        .card {
+            position: relative;
+            background: rgba(0,6,18,0.9);
+            border: 1px solid rgba(10,132,255,0.35);
+            border-radius: 2px;
+            overflow: hidden;
+            backdrop-filter: blur(24px);
+            box-shadow:
+                0 0 0 1px rgba(0,212,255,0.08),
+                0 0 80px rgba(10,132,255,0.12),
+                inset 0 1px 0 rgba(0,212,255,0.12),
+                0 40px 100px rgba(0,0,0,0.9);
+            animation: cardRise 1s cubic-bezier(0.16,1,0.3,1) 0.15s both;
+        }
+        @keyframes cardRise {
+            from { opacity:0; transform:translateY(50px) scale(0.96); }
+            to   { opacity:1; transform:translateY(0) scale(1); }
+        }
+
+        /* Esquinas HUD */
+        .hud-corner {
+            position: absolute;
+            width: 20px; height: 20px;
+            z-index: 5;
+        }
+        .hud-corner::before,.hud-corner::after {
+            content:''; position:absolute; background:var(--cyan);
+            box-shadow: 0 0 6px rgba(0,212,255,0.5);
+        }
+        .hud-corner::before { width:100%; height:1.5px; top:0; left:0; }
+        .hud-corner::after  { width:1.5px; height:100%; top:0; left:0; }
+        .hc-tl { top:8px; left:8px; }
+        .hc-tr { top:8px; right:8px; transform:scaleX(-1); }
+        .hc-bl { bottom:8px; left:8px; transform:scaleY(-1); }
+        .hc-br { bottom:8px; right:8px; transform:scale(-1); }
+
+        /* Línea de scan interior */
+        .inner-scan {
+            position:absolute; left:0; right:0; height:1px;
+            background:linear-gradient(to right, transparent, rgba(0,212,255,0.5), transparent);
+            animation: scanInner 5s ease-in-out infinite;
+            pointer-events:none; z-index:4;
+        }
+        @keyframes scanInner {
+            0% { top:0; opacity:0; }
+            6% { opacity:1; }
+            94% { opacity:1; }
+            100% { top:100%; opacity:0; }
+        }
+
+        /* ─── HEADER ─── */
+        .card-header {
+            padding: 36px 44px 28px;
+            text-align: center;
+            border-bottom: 1px solid rgba(10,132,255,0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        .card-header::before {
+            content:'';
+            position:absolute; inset:0;
+            background: radial-gradient(ellipse at 50% 0%, rgba(10,132,255,0.1) 0%, transparent 70%);
+        }
+
+        /* Logo A de los Vengadores SVG */
+        .avengers-logo {
+            width: 70px; height: 70px;
+            margin: 0 auto 18px;
+            animation: logoPulse 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 12px rgba(10,132,255,0.7));
+        }
+        @keyframes logoPulse {
+            0%,100% { filter: drop-shadow(0 0 8px rgba(10,132,255,0.5)); transform: scale(1); }
+            50%      { filter: drop-shadow(0 0 24px rgba(0,212,255,0.9)) drop-shadow(0 0 48px rgba(10,132,255,0.4)); transform: scale(1.04); }
+        }
+
+        .org-label {
+            font-family: 'Orbitron', monospace;
+            font-size: 0.55rem;
+            letter-spacing: 6px;
+            color: rgba(0,212,255,0.6);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        .card-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--white);
+            line-height: 1.2;
+            text-shadow: 0 0 30px rgba(10,132,255,0.4);
+            letter-spacing: 2px;
+        }
+        .card-title span {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 400;
+            color: var(--gold);
+            letter-spacing: 4px;
+            margin-top: 6px;
+            text-shadow: 0 0 12px rgba(200,169,81,0.5);
+        }
+
+        .clearance-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 14px;
+            padding: 5px 16px;
+            border: 1px solid rgba(200,169,81,0.4);
+            border-radius: 1px;
+            background: rgba(200,169,81,0.05);
+        }
+        .clearance-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--gold);
+            box-shadow: 0 0 8px var(--gold-glow);
+            animation: dotBlink 1.2s ease-in-out infinite;
+        }
+        @keyframes dotBlink { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+        .clearance-text {
+            font-family: 'Orbitron', monospace;
+            font-size: 0.55rem;
+            letter-spacing: 3px;
+            color: rgba(200,169,81,0.85);
+            font-weight: 600;
+        }
+
+        /* ─── BODY / FORM ─── */
+        .card-body { padding: 34px 44px 28px; }
+
+        .field-group {
+            margin-bottom: 22px;
+            animation: fieldIn 0.5s ease both;
+        }
+        .field-group:nth-child(1) { animation-delay:0.4s; }
+        .field-group:nth-child(2) { animation-delay:0.55s; }
+        .field-group:nth-child(3) { animation-delay:0.7s; }
+        @keyframes fieldIn {
+            from { opacity:0; transform:translateX(-18px); }
+            to   { opacity:1; transform:translateX(0); }
+        }
+
+        .field-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Orbitron', monospace;
+            font-size: 0.55rem;
+            font-weight: 600;
+            letter-spacing: 3px;
+            color: rgba(0,212,255,0.7);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        .field-label svg { width:13px; height:13px; opacity:0.8; }
+
+        .field-wrap {
+            position: relative;
+            display: flex;
+        }
+        .field-bracket {
+            width: 3px;
+            background: rgba(10,132,255,0.25);
+            transition: background 0.3s, box-shadow 0.3s;
+            flex-shrink: 0;
+            border-radius: 2px 0 0 2px;
+        }
+        .field-wrap:focus-within .field-bracket {
+            background: var(--cyan);
+            box-shadow: 0 0 12px rgba(0,212,255,0.6);
+        }
+
+        input {
+            flex: 1;
+            background: rgba(10,132,255,0.04);
+            border: 1px solid rgba(10,132,255,0.2);
+            border-left: none;
+            border-radius: 0 2px 2px 0;
+            padding: 13px 40px 13px 16px;
+            color: var(--white);
+            font-family: 'Exo 2', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            outline: none;
+            transition: all 0.3s;
+            letter-spacing: 0.5px;
+        }
+        input::placeholder { color:rgba(200,220,255,0.2); font-weight:300; }
+        input:focus {
+            background: rgba(10,132,255,0.08);
+            border-color: rgba(0,212,255,0.45);
+            box-shadow: inset 0 0 20px rgba(10,132,255,0.05), 0 0 0 1px rgba(0,212,255,0.1);
+        }
+        input:-webkit-autofill {
+            -webkit-box-shadow: 0 0 0 1000px #000c22 inset;
+            -webkit-text-fill-color: var(--white);
+        }
+
+        .field-indicator {
+            position: absolute;
+            right: 13px; top: 50%;
+            transform: translateY(-50%);
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            background: var(--cyan);
+            opacity: 0;
+            box-shadow: 0 0 8px var(--cyan);
+            transition: opacity 0.3s;
+        }
+        .field-wrap:focus-within .field-indicator { opacity:1; }
+
+        /* Divider arc reactor */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin: 24px 0;
+        }
+        .div-line { flex:1; height:1px; background:rgba(10,132,255,0.25); }
+        .div-reactor {
+            position: relative;
+            width: 26px; height: 26px;
+        }
+        .div-reactor svg {
+            width: 26px; height: 26px;
+            animation: reactorSpin 4s linear infinite;
+            filter: drop-shadow(0 0 5px rgba(0,212,255,0.6));
+        }
+        @keyframes reactorSpin { to { transform:rotate(360deg); } }
+
+        /* Botón */
+        .btn-submit {
+            position: relative;
+            width: 100%;
+            padding: 17px;
+            background: transparent;
+            border: 1px solid rgba(10,132,255,0.6);
+            border-radius: 2px;
+            color: var(--white);
+            font-family: 'Orbitron', monospace;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 4px;
+            cursor: none;
+            overflow: hidden;
+            transition: all 0.3s;
+            animation: fieldIn 0.5s ease 0.85s both;
+        }
+        .btn-submit::before {
+            content:'';
+            position:absolute; inset:0;
+            background: linear-gradient(135deg, #003A8C 0%, #0A84FF 50%, #00D4FF 100%);
+            opacity:0;
+            transition: opacity 0.4s;
+        }
+        .btn-submit::after {
+            content:'';
+            position:absolute;
+            top:50%; left:-50%;
+            width:35%; height:200%;
+            background: rgba(255,255,255,0.12);
+            transform: translateY(-50%) skewX(-20deg);
+            transition: left 0.5s ease;
+        }
+        .btn-submit:hover::before { opacity:1; }
+        .btn-submit:hover::after { left:115%; }
+        .btn-submit:hover {
+            box-shadow:
+                0 0 20px rgba(10,132,255,0.5),
+                0 0 60px rgba(10,132,255,0.2),
+                inset 0 0 20px rgba(0,212,255,0.05);
+            transform: translateY(-2px);
+        }
+        .btn-submit:active { transform:translateY(0) scale(0.98); }
+        .btn-submit span { position:relative; z-index:1; }
+
+        /* Íconos de héroes en el botón */
+        .btn-icon {
+            position: absolute;
+            left: 16px; top: 50%;
+            transform: translateY(-50%);
+            opacity: 0.4;
+            z-index: 1;
+        }
+        .btn-icon svg { width:18px; height:18px; }
+
+        /* Mensaje */
+        #mensaje {
+            margin-top: 20px;
+            text-align: center;
+            min-height: 48px;
+            font-family: 'Orbitron', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            animation: fieldIn 0.5s ease 1s both;
+        }
+
+        /* Loader arc reactor */
+        .arc-loader { display:none; flex-direction:column; align-items:center; gap:12px; }
+        .arc-loader.active { display:flex; }
+        .arc-rings { position:relative; width:44px; height:44px; }
+        .arc-ring {
+            position:absolute; inset:0;
+            border-radius:50%;
+            border:1.5px solid transparent;
+        }
+        .arc-ring-1 {
+            border-top-color:var(--cyan);
+            border-right-color:rgba(0,212,255,0.2);
+            animation:arcSpin 1s linear infinite;
+        }
+        .arc-ring-2 {
+            inset:6px;
+            border-bottom-color:var(--blue);
+            border-left-color:rgba(10,132,255,0.2);
+            animation:arcSpin 0.7s linear infinite reverse;
+        }
+        .arc-ring-3 {
+            inset:13px;
+            border-top-color:var(--gold);
+            animation:arcSpin 0.5s linear infinite;
+        }
+        .arc-core {
+            position:absolute; inset:18px;
+            border-radius:50%;
+            background:var(--cyan);
+            box-shadow:0 0 12px var(--cyan);
+            animation:corePulse 0.5s ease-in-out infinite;
+        }
+        @keyframes arcSpin { to { transform:rotate(360deg); } }
+        @keyframes corePulse { 0%,100%{opacity:0.6;} 50%{opacity:1;} }
+
+        .loader-text {
+            font-family:'Orbitron',monospace;
+            font-size:0.55rem;
+            letter-spacing:4px;
+            color:rgba(0,212,255,0.8);
+        }
+
+        .success-msg { animation:popIn 0.5s ease both; color:#40ff90; }
+        .error-msg   { animation:popIn 0.5s ease both; color:#ff5555; }
+        @keyframes popIn {
+            0% { transform:scale(0.8); opacity:0; }
+            60% { transform:scale(1.08); }
+            100% { transform:scale(1); opacity:1; }
+        }
+
+        /* Footer */
+        .card-footer {
+            text-align:center;
+            padding:0 44px 28px;
+            font-size:0.65rem;
+            letter-spacing:2px;
+            color:rgba(200,220,255,0.18);
+            text-transform:uppercase;
+            font-family:'Orbitron',monospace;
+            animation:fieldIn 0.5s ease 1.1s both;
+        }
+        .card-footer a { color:rgba(0,212,255,0.5); text-decoration:none; transition:color 0.2s; }
+        .card-footer a:hover { color:var(--cyan); }
+
+        /* Barra inferior de energía */
+        .energy-base {
+            position:absolute;
+            bottom:-1px; left:0; right:0; height:3px;
+            background: linear-gradient(to right,
+                transparent 0%,
+                rgba(10,132,255,0.4) 20%,
+                var(--cyan) 50%,
+                rgba(10,132,255,0.4) 80%,
+                transparent 100%);
+            box-shadow:0 0 16px rgba(0,212,255,0.5);
+            animation:energyPulse 2.5s ease-in-out infinite;
+        }
+        @keyframes energyPulse {
+            0%,100% { opacity:0.5; transform:scaleX(0.9); }
+            50%      { opacity:1; transform:scaleX(1); }
+        }
+
+        /* Panel audio */
+        #audio-panel {
+            position: fixed;
+            bottom: 24px; right: 24px;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0,6,18,0.9);
+            border: 1px solid rgba(10,132,255,0.3);
+            border-radius: 2px;
+            padding: 10px 16px;
+            backdrop-filter: blur(14px);
+            box-shadow: 0 0 20px rgba(10,132,255,0.1);
+        }
+        #audioToggle {
+            background:none; border:none; cursor:none;
+            display:flex; align-items:center; gap:8px;
+            color:rgba(0,212,255,0.85);
+            font-family:'Orbitron',monospace;
+            font-size:0.55rem; letter-spacing:2px; font-weight:600;
+            text-transform:uppercase; padding:0;
+            transition:color 0.2s;
+        }
+        .viz-bar {
+            width:3px; background:var(--blue); border-radius:2px;
+            animation:barDance 0.7s ease-in-out infinite;
+            box-shadow:0 0 4px rgba(10,132,255,0.5);
+        }
+        @keyframes barDance {
+            0%,100% { transform:scaleY(1); opacity:0.6; }
+            50%      { transform:scaleY(2.4); opacity:1; }
+        }
+
+        @media (max-width:480px) {
+            .card-header { padding:28px 24px 20px; }
+            .card-body   { padding:26px 24px 22px; }
+            .card-footer { padding:0 24px 22px; }
+            .card-title  { font-size:1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ══════════════ FONDO ÉPICO ══════════════ -->
+<div class="bg">
+    <div class="city-sky"></div>
+
+    <!-- Nubes de tormenta -->
+    <div class="storm-cloud" style="width:500px;height:200px;background:rgba(5,15,50,0.8);top:-60px;left:-100px;animation:cloudDrift 18s ease-in-out infinite;"></div>
+    <div class="storm-cloud" style="width:400px;height:150px;background:rgba(10,0,40,0.7);top:20px;right:-80px;animation:cloudDrift 14s ease-in-out infinite reverse;"></div>
+    <style>@keyframes cloudDrift{0%,100%{transform:translateX(0);}50%{transform:translateX(30px);}}</style>
+
+    <!-- Grid HUD -->
+    <div class="hud-grid"></div>
+
+    <!-- Anillos de energía -->
+    <div class="energy-ring" style="width:300px;height:300px;top:30%;left:15%;animation-duration:6s;animation-delay:0s;"></div>
+    <div class="energy-ring" style="width:300px;height:300px;top:30%;left:15%;animation-duration:6s;animation-delay:2s;"></div>
+    <div class="energy-ring" style="width:300px;height:300px;top:30%;left:15%;animation-duration:6s;animation-delay:4s;"></div>
+    <div class="energy-ring" style="width:200px;height:200px;top:60%;right:10%;animation-duration:8s;animation-delay:1s;"></div>
+    <div class="energy-ring" style="width:200px;height:200px;top:60%;right:10%;animation-duration:8s;animation-delay:4s;"></div>
+
+    <!-- Skyline Nueva York SVG -->
+    <svg class="skyline" viewBox="0 0 1440 400" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Edificios fondo -->
+        <rect x="0" y="200" width="1440" height="200" fill="#00060f"/>
+        <!-- Avengers Tower / Stark Tower -->
+        <rect x="680" y="50" width="80" height="350" fill="#020c1f"/>
+        <rect x="695" y="30" width="50" height="30" fill="#020c1f"/>
+        <rect x="703" y="10" width="34" height="25" fill="#020c1f"/>
+        <rect x="710" y="0" width="20" height="14" fill="#020c1f"/>
+        <!-- Ventanas con luz (Stark Tower) -->
+        <rect x="686" y="60" width="8" height="5" fill="rgba(0,212,255,0.6)"/>
+        <rect x="698" y="60" width="8" height="5" fill="rgba(0,212,255,0.4)"/>
+        <rect x="710" y="60" width="8" height="5" fill="rgba(0,212,255,0.7)"/>
+        <rect x="722" y="60" width="8" height="5" fill="rgba(0,212,255,0.3)"/>
+        <rect x="686" y="74" width="8" height="5" fill="rgba(0,212,255,0.5)"/>
+        <rect x="710" y="74" width="8" height="5" fill="rgba(0,212,255,0.6)"/>
+        <rect x="734" y="74" width="8" height="5" fill="rgba(0,212,255,0.4)"/>
+        <rect x="686" y="88" width="8" height="5" fill="rgba(0,212,255,0.3)"/>
+        <rect x="698" y="88" width="8" height="5" fill="rgba(0,212,255,0.6)"/>
+        <rect x="722" y="88" width="8" height="5" fill="rgba(0,212,255,0.5)"/>
+        <!-- Arc Reactor glow en la cima -->
+        <circle cx="720" cy="5" r="6" fill="rgba(0,212,255,0.8)"/>
+        <circle cx="720" cy="5" r="12" fill="rgba(0,212,255,0.15)"/>
+        <circle cx="720" cy="5" r="20" fill="rgba(0,212,255,0.06)"/>
+        <!-- Edificio izquierda alto -->
+        <rect x="50" y="120" width="60" height="280" fill="#010810"/>
+        <rect x="65" y="100" width="30" height="25" fill="#010810"/>
+        <rect x="56" y="135" width="7" height="5" fill="rgba(10,132,255,0.4)"/>
+        <rect x="66" y="135" width="7" height="5" fill="rgba(10,132,255,0.3)"/>
+        <rect x="76" y="135" width="7" height="5" fill="rgba(10,132,255,0.5)"/>
+        <rect x="88" y="135" width="7" height="5" fill="rgba(10,132,255,0.4)"/>
+        <rect x="99" y="135" width="7" height="5" fill="rgba(10,132,255,0.2)"/>
+        <rect x="56" y="148" width="7" height="5" fill="rgba(10,132,255,0.3)"/>
+        <rect x="76" y="148" width="7" height="5" fill="rgba(10,132,255,0.5)"/>
+        <rect x="99" y="148" width="7" height="5" fill="rgba(10,132,255,0.4)"/>
+        <!-- Edificio derecha -->
+        <rect x="1300" y="100" width="70" height="300" fill="#010810"/>
+        <rect x="1310" y="115" width="7" height="5" fill="rgba(10,132,255,0.4)"/>
+        <rect x="1320" y="115" width="7" height="5" fill="rgba(10,132,255,0.3)"/>
+        <rect x="1330" y="115" width="7" height="5" fill="rgba(10,132,255,0.5)"/>
+        <rect x="1350" y="115" width="7" height="5" fill="rgba(10,132,255,0.4)"/>
+        <rect x="1310" y="128" width="7" height="5" fill="rgba(10,132,255,0.2)"/>
+        <rect x="1340" y="128" width="7" height="5" fill="rgba(10,132,255,0.5)"/>
+        <!-- Más edificios variados -->
+        <rect x="150" y="170" width="45" height="230" fill="#010913"/>
+        <rect x="210" y="140" width="55" height="260" fill="#010913"/>
+        <rect x="280" y="180" width="40" height="220" fill="#010913"/>
+        <rect x="340" y="150" width="65" height="250" fill="#010913"/>
+        <rect x="450" y="160" width="50" height="240" fill="#010913"/>
+        <rect x="520" y="130" width="70" height="270" fill="#010913"/>
+        <rect x="610" y="175" width="45" height="225" fill="#010913"/>
+        <rect x="790" y="170" width="50" height="230" fill="#010913"/>
+        <rect x="870" y="145" width="60" height="255" fill="#010913"/>
+        <rect x="950" y="165" width="45" height="235" fill="#010913"/>
+        <rect x="1020" y="135" width="70" height="265" fill="#010913"/>
+        <rect x="1120" y="155" width="55" height="245" fill="#010913"/>
+        <rect x="1200" y="175" width="40" height="225" fill="#010913"/>
+        <!-- Suelo / horizon glow -->
+        <rect x="0" y="390" width="1440" height="10" fill="rgba(10,132,255,0.08)"/>
+        <!-- Reflexión en el agua -->
+        <rect x="0" y="392" width="1440" height="8" fill="rgba(0,212,255,0.04)"/>
+    </svg>
+
+    <!-- Relámpago de Thor -->
+    <svg class="lightning-svg" viewBox="0 0 1440 900" xmlns="http://www.w3.org/2000/svg">
+        <polyline points="800,0 750,200 790,200 720,450 760,450 650,700 780,700 750,900"
+            fill="none" stroke="rgba(180,220,255,0.9)" stroke-width="3"/>
+        <polyline points="800,0 750,200 790,200 720,450 760,450 650,700 780,700 750,900"
+            fill="none" stroke="white" stroke-width="1"/>
+        <polyline points="200,0 170,150 200,150 140,320 175,320 90,520"
+            fill="none" stroke="rgba(150,200,255,0.7)" stroke-width="2"/>
+    </svg>
+
+    <!-- Texto HUD de fondo -->
+    <div class="hud-text-bg">
+        AVENGERS INITIATIVE<br>
+        CLEARANCE: LEVEL 8<br>
+        THREAT LEVEL: AMBER<br>
+        HELICARRIER: ONLINE<br>
+        TESSERACT: SECURED<br>
+        WAKANDA: ALLIED<br>
+        ARC REACTOR: 100%<br>
+        QUANTUM TUNNEL: RDY<br>
+        GAMMA SHIELD: ACTV<br>
+        MJOLNIR: WORTHY<br>
+        SHIELD HQ: SECURE<br>
+        ASGARD: CONNECTED<br>
+        TIME STONE: LOCKED<br>
+        MIND STONE: STORED<br>
+        SPACE STONE: VAULT<br>
+        SNAP PROTOCOL: OFF<br>
+    </div>
+
+    <!-- Scanner HUD -->
+    <div class="hud-scanner"></div>
+
+    <!-- Partículas -->
+    <div class="particles" id="particles"></div>
+</div>
+
+<!-- ══════════════ CURSOR ══════════════ -->
+<div id="cursor-shield">
+    <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+        <!-- Escudo Cap América -->
+        <circle cx="20" cy="20" r="19" fill="#CC1A1A"/>
+        <circle cx="20" cy="20" r="14" fill="#E8E8E8"/>
+        <circle cx="20" cy="20" r="9"  fill="#CC1A1A"/>
+        <circle cx="20" cy="20" r="5"  fill="#1A3A7A"/>
+        <!-- Estrella -->
+        <polygon points="20,13 21.5,17.8 26.5,17.8 22.5,20.8 24,25.5 20,22.5 16,25.5 17.5,20.8 13.5,17.8 18.5,17.8"
+            fill="white" opacity="0.95"/>
+        <!-- Borde metálico -->
+        <circle cx="20" cy="20" r="19" fill="none" stroke="rgba(200,169,81,0.7)" stroke-width="0.8"/>
+        <circle cx="20" cy="20" r="14" fill="none" stroke="rgba(200,169,81,0.4)" stroke-width="0.5"/>
+    </svg>
+</div>
+<div id="cursor-trail"></div>
+
+<!-- ══════════════ FORMULARIO ══════════════ -->
+<div class="page-wrapper">
+    <div class="top-band">
+        <div class="band-line"></div>
+        <div class="band-label">S.H.I.E.L.D. — Iniciativa Vengadores</div>
+        <div class="band-line"></div>
+    </div>
+
+    <div class="card">
+        <!-- Esquinas HUD -->
+        <div class="hud-corner hc-tl"></div>
+        <div class="hud-corner hc-tr"></div>
+        <div class="hud-corner hc-bl"></div>
+        <div class="hud-corner hc-br"></div>
+        <div class="inner-scan"></div>
+
+        <!-- Header -->
+        <div class="card-header">
+            <!-- Logo A de Vengadores -->
+            <svg class="avengers-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <!-- Círculo exterior -->
+                <circle cx="50" cy="50" r="48" fill="none" stroke="rgba(0,212,255,0.3)" stroke-width="1"/>
+                <circle cx="50" cy="50" r="42" fill="rgba(10,132,255,0.06)"/>
+                <!-- A de Vengadores -->
+                <path d="M50,12 L78,82 L64,82 L58,65 L42,65 L36,82 L22,82 Z"
+                    fill="#0A84FF" stroke="rgba(0,212,255,0.5)" stroke-width="0.8"/>
+                <!-- Travesaño de la A -->
+                <rect x="38" y="54" width="24" height="5" fill="#00D4FF"/>
+                <!-- Hueco interior de la A -->
+                <path d="M50,22 L62,58 L38,58 Z" fill="rgba(0,6,18,0.9)"/>
+                <!-- Detalles tech -->
+                <circle cx="50" cy="50" r="5" fill="none" stroke="rgba(0,212,255,0.5)" stroke-width="0.8"/>
+                <circle cx="50" cy="50" r="2" fill="rgba(0,212,255,0.8)"/>
+                <!-- Marcadores cardinales -->
+                <rect x="48.5" y="2" width="3" height="8" rx="1" fill="rgba(0,212,255,0.5)"/>
+                <rect x="48.5" y="90" width="3" height="8" rx="1" fill="rgba(0,212,255,0.5)"/>
+                <rect x="2" y="48.5" width="8" height="3" rx="1" fill="rgba(0,212,255,0.5)"/>
+                <rect x="90" y="48.5" width="8" height="3" rx="1" fill="rgba(0,212,255,0.5)"/>
+            </svg>
+
+            <div class="org-label">Strategic Homeland · Enforcement · Division</div>
+            <div class="card-title">
+                AVENGERS
+                <span>RECRUIT REGISTRATION</span>
+            </div>
+            <div class="clearance-badge">
+                <div class="clearance-dot"></div>
+                <div class="clearance-text">Clearance Level 7 — Open</div>
+                <div class="clearance-dot"></div>
+            </div>
+        </div>
+
+        <!-- Body -->
+        <div class="card-body">
+            <form id="avengersForm" onsubmit="registrar(event)" autocomplete="off">
+
+                <div class="field-group">
+                    <label class="field-label" for="name">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                        Agent Codename
+                    </label>
+                    <div class="field-wrap">
+                        <div class="field-bracket"></div>
+                        <input type="text" id="name" placeholder="Tony Stark / Steve Rogers..." required/>
+                        <div class="field-indicator"></div>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label" for="email">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                            <polyline points="22,6 12,13 2,6"/>
+                        </svg>
+                        S.H.I.E.L.D. Comm Channel
+                    </label>
+                    <div class="field-wrap">
+                        <div class="field-bracket"></div>
+                        <input type="email" id="email" placeholder="agent@shield.gov" required/>
+                        <div class="field-indicator"></div>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label" for="password">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                        Security Encryption Key
+                    </label>
+                    <div class="field-wrap">
+                        <div class="field-bracket"></div>
+                        <input type="password" id="password" placeholder="●●●●●●●●●●●●" required/>
+                        <div class="field-indicator"></div>
+                    </div>
+                </div>
+
+                <div class="divider">
+                    <div class="div-line"></div>
+                    <div class="div-reactor">
+                        <svg viewBox="0 0 26 26" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="13" cy="13" r="12" fill="none" stroke="rgba(0,212,255,0.3)" stroke-width="1"/>
+                            <circle cx="13" cy="13" r="8"  fill="none" stroke="rgba(0,212,255,0.5)" stroke-width="1"/>
+                            <circle cx="13" cy="13" r="4"  fill="rgba(0,212,255,0.7)"/>
+                            <circle cx="13" cy="13" r="2"  fill="white"/>
+                            <!-- rayos del reactor -->
+                            <line x1="13" y1="1"  x2="13" y2="5"  stroke="rgba(0,212,255,0.5)" stroke-width="1.5" stroke-linecap="round"/>
+                            <line x1="13" y1="21" x2="13" y2="25" stroke="rgba(0,212,255,0.5)" stroke-width="1.5" stroke-linecap="round"/>
+                            <line x1="1"  y1="13" x2="5"  y2="13" stroke="rgba(0,212,255,0.5)" stroke-width="1.5" stroke-linecap="round"/>
+                            <line x1="21" y1="13" x2="25" y2="13" stroke="rgba(0,212,255,0.5)" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="div-line"></div>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <div class="btn-icon">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2L15 9H22L16.5 13.5L18.5 21L12 17L5.5 21L7.5 13.5L2 9H9L12 2Z"
+                                stroke="var(--cyan)" stroke-width="1.5" fill="rgba(0,212,255,0.1)"/>
+                        </svg>
+                    </div>
+                    <span>ENLIST NOW</span>
+                </button>
+            </form>
+
+            <div id="mensaje">
+                <div class="arc-loader" id="loader">
+                    <div class="arc-rings">
+                        <div class="arc-ring arc-ring-1"></div>
+                        <div class="arc-ring arc-ring-2"></div>
+                        <div class="arc-ring arc-ring-3"></div>
+                        <div class="arc-core"></div>
+                    </div>
+                    <div class="loader-text">Initializing Arc Reactor...</div>
+                </div>
+                <div id="msgText"></div>
+            </div>
+        </div>
+
+        <div class="card-footer">
+            Already an Avenger? <a href="#">Access here</a>
+        </div>
+
+        <div class="energy-base"></div>
+    </div>
+</div>
+
+<!-- Panel Audio -->
+<div id="audio-panel">
+    <button id="audioToggle" onclick="toggleAudio()">
+        <span id="audioIcon" style="font-size:1rem;">🔊</span>
+        <span id="audioLabel">Avengers Score</span>
+    </button>
+    <div style="display:flex;gap:3px;align-items:center;" id="vizBars">
+        <div class="viz-bar" style="height:8px;animation-delay:0s;"></div>
+        <div class="viz-bar" style="height:14px;animation-delay:0.1s;"></div>
+        <div class="viz-bar" style="height:6px;animation-delay:0.2s;"></div>
+        <div class="viz-bar" style="height:16px;animation-delay:0.3s;"></div>
+        <div class="viz-bar" style="height:10px;animation-delay:0.15s;"></div>
+        <div class="viz-bar" style="height:12px;animation-delay:0.25s;"></div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ══════════════════════════════════
+// CURSOR — ESCUDO CAPITÁN AMÉRICA
+// ══════════════════════════════════
+const cursorEl = document.getElementById('cursor-shield');
+const trailEl  = document.getElementById('cursor-trail');
+
+document.addEventListener('mousemove', e => {
+    cursorEl.style.left = e.clientX + 'px';
+    cursorEl.style.top  = e.clientY + 'px';
+    trailEl.style.left  = e.clientX + 'px';
+    trailEl.style.top   = e.clientY + 'px';
+});
+document.addEventListener('mousedown', () => cursorEl.classList.add('clicking'));
+document.addEventListener('mouseup',   () => cursorEl.classList.remove('clicking'));
+
+// ══════════════════════════════════
+// PARTÍCULAS DE ENERGÍA
+// ══════════════════════════════════
+const pcont = document.getElementById('particles');
+const pColors = [
+    'rgba(10,132,255,', 'rgba(0,212,255,', 'rgba(200,169,81,',
+    'rgba(180,220,255,', 'rgba(10,132,255,'
+];
+
+function spawnParticle() {
+    const el = document.createElement('div');
+    el.className = 'particle';
+    const c = pColors[Math.floor(Math.random() * pColors.length)];
+    const sz = Math.random() * 3 + 1;
+    el.style.cssText = `left:${Math.random()*100}%;width:${sz}px;height:${sz}px;background:${c}0.8);`;
+    if (Math.random() > 0.6) el.style.boxShadow = `0 0 ${sz*4}px ${c}0.5)`;
+    const dur = Math.random() * 10 + 7;
+    el.style.animationDuration  = dur + 's';
+    el.style.animationDelay     = Math.random() * 3 + 's';
+    pcont.appendChild(el);
+    setTimeout(() => el.remove(), (dur + 3) * 1000);
+}
+for (let i = 0; i < 22; i++) setTimeout(spawnParticle, i * 550);
+setInterval(spawnParticle, 1300);
+
+// ══════════════════════════════════
+// AUDIO — TEMA HEROICO (Web Audio API)
+// ══════════════════════════════════
+let audioCtx  = null;
+let masterGain = null;
+let isPlaying  = false;
+let nodes      = [];
+
+function buildAvengersScore(ctx) {
+    masterGain = ctx.createGain();
+    masterGain.gain.setValueAtTime(0, ctx.currentTime);
+    masterGain.gain.linearRampToValueAtTime(0.35, ctx.currentTime + 2.5);
+    masterGain.connect(ctx.destination);
+
+    // Reverb sala grande
+    const reverb = ctx.createConvolver();
+    const rb = ctx.createBuffer(2, ctx.sampleRate * 3, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) {
+        const d = rb.getChannelData(c);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random()*2-1) * Math.pow(1-i/d.length, 2.5);
+    }
+    reverb.buffer = rb;
+    const revGain = ctx.createGain(); revGain.gain.value = 0.4;
+    reverb.connect(revGain); revGain.connect(masterGain);
+
+    // Compressor para dinamismo
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.knee.value = 10;
+    comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.25;
+    comp.connect(masterGain);
+
+    // ── Melodía temática heroica (inspirada en fanfarria épica)
+    // Escala: Do mayor + frases heroicas
+    const C4=261.63, D4=293.66, E4=329.63, F4=349.23, G4=392.00,
+          A4=440.00, B4=493.88, C5=523.25, D5=587.33, E5=659.25,
+          G5=783.99, F5=698.46, A3=220;
+
+    // Frase heroica principal (al estilo fanfarria épica)
+    const mainTheme = [
+        // frase 1: ascendente heroica
+        [G4,0.25],[G4,0.25],[G4,0.25],[C5,1.0],
+        [0,0.1],[E5,0.3],[D5,0.3],[C5,0.3],[G5,1.2],
+        [0,0.15],[E5,0.5],[D5,0.5],[E5,0.5],[C5,1.5],
+        [0,0.3],
+        // frase 2: respuesta
+        [G4,0.25],[G4,0.25],[G4,0.25],[A4,0.8],
+        [0,0.1],[C5,0.35],[B4,0.35],[A4,0.35],[G5,1.0],
+        [0,0.15],[F5,0.5],[E5,0.5],[F5,0.5],[G5,1.8],
+        [0,0.5],
+        // puente dramático
+        [C5,0.3],[0,0.05],[C5,0.3],[0,0.05],[C5,0.3],[E5,0.8],
+        [D5,0.4],[C5,0.4],[D5,0.4],[E5,1.2],
+        [C5,0.5],[D5,0.5],[E5,0.5],[G5,2.0],
+        [0,0.5],
+    ];
+
+    function scheduleTheme(start, gainVal) {
+        let t = start;
+        mainTheme.forEach(([freq, dur]) => {
+            if (freq > 0) {
+                const osc = ctx.createOscillator();
+                const env = ctx.createGain();
+                osc.type = 'square';
+                osc.frequency.value = freq;
+                // Vibrato leve
+                const vib = ctx.createOscillator();
+                const vibG = ctx.createGain();
+                vib.frequency.value = 5.5; vibG.gain.value = 2.5;
+                vib.connect(vibG); vibG.connect(osc.frequency);
+                vib.start(t); vib.stop(t + dur + 0.1);
+
+                env.gain.setValueAtTime(0, t);
+                env.gain.linearRampToValueAtTime(gainVal, t + 0.04);
+                env.gain.setValueAtTime(gainVal, t + dur * 0.7);
+                env.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+                // Filtro para sonido orquestal
+                const flt = ctx.createBiquadFilter();
+                flt.type = 'bandpass'; flt.frequency.value = 800; flt.Q.value = 0.8;
+
+                osc.connect(flt); flt.connect(env);
+                env.connect(reverb); env.connect(comp);
+                osc.start(t); osc.stop(t + dur + 0.05);
+                nodes.push(osc, env, vib);
+            }
+            t += dur;
+        });
+        return t - start;
+    }
+
+    // Bajo heroico (octava baja pulsante)
+    const bassLine = [
+        [C4*0.5, 0.5],[C4*0.5,0.5],[G4*0.5,0.5],[G4*0.5,0.5],
+        [A3,0.5],[A3,0.5],[F4*0.5,0.5],[F4*0.5,0.5],
+    ];
+
+    function scheduleBass(start) {
+        let t = start;
+        bassLine.forEach(([freq, dur]) => {
+            const osc = ctx.createOscillator();
+            const env = ctx.createGain();
+            osc.type = 'sawtooth'; osc.frequency.value = freq;
+            const flt = ctx.createBiquadFilter(); flt.type='lowpass'; flt.frequency.value=200;
+            env.gain.setValueAtTime(0, t);
+            env.gain.linearRampToValueAtTime(0.18, t+0.06);
+            env.gain.exponentialRampToValueAtTime(0.001, t+dur*0.9);
+            osc.connect(flt); flt.connect(env); env.connect(comp);
+            osc.start(t); osc.stop(t+dur);
+            nodes.push(osc, env);
+            t += dur;
+        });
+        return t - start;
+    }
+
+    // Cuerdas de fondo (pad tipo strings)
+    function playChord(freqs, start, dur, vol) {
+        freqs.forEach(freq => {
+            const osc = ctx.createOscillator();
+            const env = ctx.createGain();
+            osc.type = 'sawtooth'; osc.frequency.value = freq;
+            const flt = ctx.createBiquadFilter(); flt.type='lowpass'; flt.frequency.value=600; flt.Q.value=0.5;
+            env.gain.setValueAtTime(0, start);
+            env.gain.linearRampToValueAtTime(vol, start+0.2);
+            env.gain.setValueAtTime(vol, start+dur-0.3);
+            env.gain.linearRampToValueAtTime(0, start+dur);
+            osc.connect(flt); flt.connect(env); env.connect(reverb);
+            osc.start(start); osc.stop(start+dur);
+            nodes.push(osc, env);
+        });
+    }
+
+    const chords = [
+        [[C4,E4,G4],4],
+        [[A3,C4,E4],4],
+        [[F4*0.75,A3,C4],4],
+        [[G4*0.5,B4*0.5,D4],4],
+    ];
+
+    function scheduleChords(start) {
+        let t = start;
+        chords.forEach(([freqs, dur]) => {
+            playChord(freqs, t, dur, 0.06);
+            t += dur;
+        });
+        return t - start;
+    }
+
+    // Golpes de percusión épica (timbal/orquestal)
+    function playTimbal(when, vol) {
+        const buf = ctx.createBuffer(1, ctx.sampleRate * 0.6, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random()*2-1) * Math.pow(1-i/d.length,3);
+        const src = ctx.createBufferSource(); src.buffer = buf;
+        const env = ctx.createGain();
+        env.gain.setValueAtTime(vol, when);
+        env.gain.exponentialRampToValueAtTime(0.001, when+0.5);
+        const flt = ctx.createBiquadFilter(); flt.type='lowpass'; flt.frequency.value=150;
+        src.connect(flt); flt.connect(env); env.connect(masterGain);
+        src.start(when); src.stop(when+0.65);
+        nodes.push(src, env);
+    }
+
+    function playCymbal(when, vol) {
+        const buf = ctx.createBuffer(1, ctx.sampleRate * 1.5, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random()*2-1) * Math.pow(1-i/d.length,1.5);
+        const src = ctx.createBufferSource(); src.buffer = buf;
+        const env = ctx.createGain();
+        env.gain.setValueAtTime(vol, when);
+        env.gain.exponentialRampToValueAtTime(0.001, when+1.2);
+        const hp = ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=5000;
+        src.connect(hp); hp.connect(env); env.connect(reverb);
+        src.start(when); src.stop(when+1.5);
+        nodes.push(src, env);
+    }
+
+    function scheduleDrums(start, bars) {
+        const beat = 0.5;
+        // Patrón: timbal en 1 y 3, crash en 1
+        for (let bar=0; bar<bars; bar++) {
+            const b = start + bar * 4 * beat;
+            playTimbal(b, 0.7);
+            playTimbal(b + beat, 0.25);
+            playTimbal(b + 2*beat, 0.5);
+            playTimbal(b + 3*beat, 0.2);
+            if (bar % 4 === 0) playCymbal(b, 0.15);
+        }
+    }
+
+    // ── Orquestar todo en loop
+    const themeLen = mainTheme.reduce((a,[,d])=>a+d, 0);
+    const bassLen  = bassLine.reduce((a,[,d])=>a+d, 0);
+    const chordLen = chords.reduce((a,[,d])=>a+d, 0);
+    const loopLen  = Math.max(themeLen, bassLen * Math.ceil(themeLen/bassLen));
+
+    function mainLoop(start) {
+        scheduleTheme(start, 0.14);
+
+        // Bass loop
+        let bt = start;
+        while (bt < start + themeLen) {
+            scheduleBass(bt);
+            bt += bassLen;
+        }
+
+        // Chords loop
+        let ct = start;
+        while (ct < start + themeLen) {
+            scheduleChords(ct);
+            ct += chordLen;
+        }
+
+        // Drums
+        scheduleDrums(start, Math.ceil(themeLen / 2));
+
+        const tid = setTimeout(() => mainLoop(start + themeLen), (themeLen - 0.2) * 1000);
+        nodes.push({ stop: () => clearTimeout(tid) });
+    }
+
+    mainLoop(ctx.currentTime + 0.6);
+
+    // Drone pad bajo continuo
+    [C4*0.25, G4*0.25].forEach(freq => {
+        const osc = ctx.createOscillator();
+        const g   = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.value = freq;
+        g.gain.value = 0.04;
+        const flt = ctx.createBiquadFilter(); flt.type='lowpass'; flt.frequency.value=80;
+        osc.connect(flt); flt.connect(g); g.connect(masterGain);
+        osc.start(); nodes.push(osc, g);
+    });
+}
+
+function stopAvengersScore() {
+    if (!audioCtx) return;
+    if (masterGain) masterGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 1);
+    setTimeout(() => {
+        nodes.forEach(n => { try { n.stop ? n.stop() : null; } catch(e){} });
+        nodes = [];
+        if (audioCtx) { audioCtx.close(); audioCtx = null; }
+    }, 1100);
+}
+
+function toggleAudio() {
+    const icon  = document.getElementById('audioIcon');
+    const label = document.getElementById('audioLabel');
+    const bars  = document.getElementById('vizBars');
+
+    if (!isPlaying) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        buildAvengersScore(audioCtx);
+        isPlaying = true;
+        icon.textContent  = '🔈';
+        label.textContent = 'Mute Score';
+        bars.style.opacity = '1';
+        bars.querySelectorAll('.viz-bar').forEach(b => b.style.animationPlayState = 'running');
+    } else {
+        stopAvengersScore();
+        isPlaying = false;
+        icon.textContent  = '🔊';
+        label.textContent = 'Avengers Score';
+        bars.style.opacity = '0.3';
+        bars.querySelectorAll('.viz-bar').forEach(b => b.style.animationPlayState = 'paused');
+    }
+}
+
+// Auto-start al primer clic
+document.addEventListener('click', function startOnce() {
+    if (!isPlaying) toggleAudio();
+    document.removeEventListener('click', startOnce);
+});
+
+// ══════════════════════════════════
+// SUPABASE & FORMULARIO
+// ══════════════════════════════════
+const urlSupabase = "https://bxsnpgaecmkfgaxrquix.supabase.co";
+const apiKeySupabase = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ4c25wZ2FlY21rZmdheHJxdWl4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0NzYyMDEsImV4cCI6MjA5MzA1MjIwMX0.SNOZiyKG7vJHXVhoTeL7Z75HKVJFEpL1zViak9hnWQI";
+const clientSupabase = supabase.createClient(urlSupabase, apiKeySupabase);
+
+async function registrar(e) {
+    e.preventDefault();
+    const name     = document.getElementById("name").value;
+    const email    = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+    const loader   = document.getElementById("loader");
+    const msgText  = document.getElementById("msgText");
+
+    loader.classList.add('active');
+    msgText.innerHTML = '';
+
+    try {
+        const { data, error } = await clientSupabase.auth.signUp({ email, password });
+
+        if (error) {
+            loader.classList.remove('active');
+            msgText.innerHTML = `<div class="error-msg">⚠ ${error.message}</div>`;
+            return;
+        }
+
+        const user = data.user;
+        if (!user) {
+            loader.classList.remove('active');
+            msgText.innerHTML = `<div style="color:rgba(0,212,255,0.9);animation:popIn 0.5s ease both;font-size:0.7rem;letter-spacing:2px;">
+                Check your comm channel to confirm your clearance
+            </div>`;
+            return;
+        }
+
+        const { error: errorInsert } = await clientSupabase
+            .from("usuarios").insert([{ id: user.id, name }]);
+
+        loader.classList.remove('active');
+
+        if (errorInsert) {
+            msgText.innerHTML = `<div class="error-msg">Database error: ${errorInsert.message}</div>`;
+            return;
+        }
+
+        msgText.innerHTML = `<div class="success-msg" style="font-size:0.75rem;line-height:1.8;letter-spacing:2px;">
+            ENLISTMENT CONFIRMED<br>
+            <span style="font-size:0.6rem;color:rgba(0,212,255,0.7);">Welcome to the Avengers Initiative, Agent</span>
+        </div>`;
+        e.target.reset();
+
+        // Partículas de éxito
+        for (let i = 0; i < 30; i++) setTimeout(spawnParticle, i * 80);
+
+    } catch (err) {
+        loader.classList.remove('active');
+        msgText.innerHTML = `<div class="error-msg">System breach detected. Unexpected error.</div>`;
+        console.error(err);
+    }
+}
+</script>
+</body>
+</html>

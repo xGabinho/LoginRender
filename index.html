@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <title>LoginRender</title>
+</head>
+
+<body class="bg-warning">
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-4">
+                <div class="card shadow rounded-4">
+                    <div class="card-body bg-dark text-white rounded-4 p-5 px-4 py-5">
+                        <h4 class="text-center mb-4">Registro</h4>
+                        <form onsubmit="registrar(event)">
+                            <div class="mb-3">
+                                <label for="name" class="form-label">Nombre</label>
+                                <input type="text" class="form-control" id="name">
+                            </div>
+                            <div class="mb-3">
+                                <label for="exampleInputEmail1" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="email">
+                            </div>
+                            <div class="mb-3">
+                                <label for="exampleInputPassword1" class="form-label">Contraseña</label>
+                                <input type="password" class="form-control" id="password">
+                            </div>
+                            <button type="submit" class="btn btn-danger w-100">Registrar</button>
+                        </form>
+
+                    </div>
+                </div>
+
+                <div id="mensaje" class="text-center mt-4"></div>
+                <!-- <span class="text-"></span> -->
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+    <script>
+        const urlSupabase = "https://bxsnpgaecmkfgaxrquix.supabase.co";
+        const apiKeySupabase = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ4c25wZ2FlY21rZmdheHJxdWl4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0NzYyMDEsImV4cCI6MjA5MzA1MjIwMX0.SNOZiyKG7vJHXVhoTeL7Z75HKVJFEpL1zViak9hnWQI";
+        const clientSupabase = supabase.createClient(urlSupabase, apiKeySupabase);
+
+        async function registrar(e) {
+            e.preventDefault();
+
+            const name = document.getElementById("name").value;
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+            const mensaje = document.getElementById("mensaje");
+
+            mensaje.innerHTML = "Registrando...";
+
+            try{
+                
+                const {data, error} = await clientSupabase.auth.signUp(
+                    {
+                        email: email,
+                        password: password
+                    
+                }
+            );
+
+            if(error){
+                mensaje.innerHTML= `<span class="text-warning">Error:${error.message}</span>`;
+                return;
+            }
+
+
+            const user = data.user;
+            if(!user){
+                mensaje.innerHTML = `<span class="text-warning">Confirma tu email</span>`
+                return;
+            }
+
+            const{error: errorInsert} = await clientSupabase
+            .from("usuarios")
+            .insert([{
+                id: user.id,
+                name: name
+            }]);
+
+            if(errorInsert){
+                mensaje.innerHTML = `<span class="text-warning">Error: ${errorInsert.message}</span>`
+                return;
+            }
+
+            mensaje.innerHTML = `<span class="text-success">El registro fue exitoso</span>`
+
+
+
+            }catch(err){mensaje.innerHTML= `<span class="text-danger">Error Inesperado</span>`;
+            console.error(err)
+            }  
+        }
+
+
+
+    </script>
+</body>
+
+</html>

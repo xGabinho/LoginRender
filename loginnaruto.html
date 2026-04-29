@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <title>Ninja Registration - Konoha</title>
+    <style>
+        :root {
+            --orange: #FF6B00;
+            --orange-glow: #FF9500;
+            --orange-dark: #CC4400;
+            --red: #CC1100;
+            --black: #0a0a0a;
+            --gold: #FFD700;
+            --white: #FFF8F0;
+            --chakra-blue: #00BFFF;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none !important; }
+
+        body {
+            background: #050505;
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ── CURSOR PERSONALIZADO ── */
+        #cursor-shuriken {
+            position: fixed;
+            pointer-events: none;
+            z-index: 99999;
+            top: 0; left: 0;
+            transform: translate(-50%, -50%);
+            transition: transform 0.05s linear;
+            will-change: transform;
+        }
+        #cursor-shuriken svg {
+            width: 32px;
+            height: 32px;
+            animation: shurikenSpin 0.8s linear infinite;
+            filter: drop-shadow(0 0 6px rgba(255,107,0,0.8));
+        }
+        #cursor-shuriken.clicking svg {
+            animation: shurikenSpin 0.15s linear infinite;
+            filter: drop-shadow(0 0 14px rgba(255,200,0,1));
+        }
+        @keyframes shurikenSpin { to { transform: rotate(360deg); } }
+
+        #cursor-trail {
+            position: fixed;
+            pointer-events: none;
+            z-index: 99998;
+            top: 0; left: 0;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,150,0,0.7), transparent);
+            transform: translate(-50%, -50%);
+            transition: left 0.12s ease, top 0.12s ease;
+        }
+
+        /* ── FONDO ÉPICO ── */
+        .bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        /* Cielo nocturno con luna */
+        .sky {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 20% 10%, #1a0533 0%, #050510 50%, #000 100%);
+        }
+
+        /* Luna */
+        .moon {
+            position: absolute;
+            top: 5%;
+            left: 12%;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fffbe0, #ffd060 40%, #e8a020 80%);
+            box-shadow:
+                0 0 40px 20px rgba(255,210,50,0.3),
+                0 0 80px 40px rgba(255,180,0,0.15),
+                0 0 160px 80px rgba(255,140,0,0.08);
+            animation: moonFloat 8s ease-in-out infinite;
+        }
+        @keyframes moonFloat {
+            0%,100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-12px) scale(1.03); }
+        }
+
+        /* Estrellas */
+        .stars-canvas {
+            position: absolute;
+            inset: 0;
+        }
+
+        /* Montañas Hokage */
+        .mountains {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 55%;
+        }
+        .mountain-back {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+        }
+        .mountain-mid {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80%;
+        }
+        .mountain-front {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 45%;
+        }
+
+        /* Kanji flotantes */
+        .kanji-bg {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .kanji {
+            position: absolute;
+            font-family: serif;
+            color: rgba(255,107,0,0.06);
+            font-size: 8rem;
+            font-weight: 900;
+            animation: kanjiFloat linear infinite;
+            user-select: none;
+        }
+        @keyframes kanjiFloat {
+            0% { transform: translateY(110vh) rotate(-10deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-20vh) rotate(10deg); opacity: 0; }
+        }
+
+        /* Partículas de chakra */
+        .particles {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: particleDrift linear infinite;
+        }
+        @keyframes particleDrift {
+            0% { transform: translateY(100vh) translateX(0) scale(0); opacity: 0; }
+            20% { opacity: 1; transform: translateY(70vh) translateX(30px) scale(1); }
+            80% { opacity: 0.6; }
+            100% { transform: translateY(-10vh) translateX(-20px) scale(0.3); opacity: 0; }
+        }
+
+        /* Relámpagos ocasionales */
+        .lightning {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255,255,255,0);
+            pointer-events: none;
+            animation: lightningStrike 12s ease-in-out infinite;
+        }
+        @keyframes lightningStrike {
+            0%,89%,100% { background: rgba(255,255,255,0); }
+            90% { background: rgba(255,200,100,0.04); }
+            91% { background: rgba(255,255,255,0); }
+            92% { background: rgba(255,200,100,0.06); }
+            93%,100% { background: rgba(255,255,255,0); }
+        }
+
+        /* ── CONTENEDOR PRINCIPAL ── */
+        .page-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 520px;
+            padding: 1rem;
+        }
+
+        /* Banda superior de seal */
+        .seal-band {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 20px;
+            animation: fadeDown 0.8s ease both;
+        }
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .seal-line {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--orange), transparent);
+        }
+        .seal-text {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 0.65rem;
+            color: var(--orange);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        /* Card principal */
+        .card-main {
+            position: relative;
+            background: rgba(10,5,2,0.85);
+            border: 1px solid rgba(255,107,0,0.3);
+            border-radius: 4px;
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+            box-shadow:
+                0 0 0 1px rgba(255,107,0,0.1),
+                0 0 60px rgba(255,107,0,0.08),
+                inset 0 1px 0 rgba(255,200,100,0.1),
+                0 40px 80px rgba(0,0,0,0.8);
+            animation: cardAppear 1s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+        }
+        @keyframes cardAppear {
+            from { opacity: 0; transform: translateY(60px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Esquinas decorativas */
+        .corner {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            z-index: 5;
+        }
+        .corner::before, .corner::after {
+            content: '';
+            position: absolute;
+            background: var(--orange);
+        }
+        .corner::before { width: 100%; height: 2px; top: 0; left: 0; }
+        .corner::after { width: 2px; height: 100%; top: 0; left: 0; }
+        .corner-tl { top: 8px; left: 8px; }
+        .corner-tr { top: 8px; right: 8px; transform: scaleX(-1); }
+        .corner-bl { bottom: 8px; left: 8px; transform: scaleY(-1); }
+        .corner-br { bottom: 8px; right: 8px; transform: scale(-1); }
+
+        /* Línea de escaneo */
+        .scan-line {
+            position: absolute;
+            left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(to right, transparent, rgba(255,107,0,0.6), transparent);
+            animation: scanMove 4s ease-in-out infinite;
+            z-index: 4;
+            pointer-events: none;
+        }
+        @keyframes scanMove {
+            0% { top: 0; opacity: 0; }
+            5% { opacity: 1; }
+            95% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        /* Header de la card */
+        .card-header {
+            position: relative;
+            padding: 36px 40px 28px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,107,0,0.15);
+            overflow: hidden;
+        }
+        .card-header::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 50% 0%, rgba(255,107,0,0.12) 0%, transparent 70%);
+        }
+
+        /* Símbolo Uzumaki SVG */
+        .uzumaki-seal {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 16px;
+            animation: sealSpin 20s linear infinite, sealPulse 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 12px rgba(255,107,0,0.6));
+        }
+        @keyframes sealSpin { to { transform: rotate(360deg); } }
+        @keyframes sealPulse {
+            0%,100% { filter: drop-shadow(0 0 8px rgba(255,107,0,0.5)); }
+            50% { filter: drop-shadow(0 0 20px rgba(255,107,0,0.9)) drop-shadow(0 0 40px rgba(255,150,0,0.4)); }
+        }
+
+        .village-name {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 0.6rem;
+            letter-spacing: 6px;
+            color: rgba(255,160,60,0.7);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        .card-title {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--white);
+            line-height: 1.2;
+            text-shadow: 0 0 20px rgba(255,107,0,0.5);
+        }
+        .card-title span {
+            color: var(--orange);
+            display: block;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            margin-top: 4px;
+        }
+
+        /* Rango de Ninja */
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            padding: 4px 14px;
+            border: 1px solid rgba(255,215,0,0.4);
+            border-radius: 2px;
+            background: rgba(255,215,0,0.05);
+        }
+        .rank-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--gold);
+            animation: dotPulse 1.5s ease-in-out infinite;
+            box-shadow: 0 0 6px var(--gold);
+        }
+        @keyframes dotPulse {
+            0%,100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.6; }
+        }
+        .rank-text {
+            font-size: 0.65rem;
+            letter-spacing: 3px;
+            color: rgba(255,215,0,0.8);
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        /* Cuerpo del formulario */
+        .card-body {
+            padding: 36px 40px 32px;
+        }
+
+        /* Grupos de campo */
+        .field-group {
+            margin-bottom: 24px;
+            position: relative;
+            animation: fieldSlide 0.6s ease both;
+        }
+        .field-group:nth-child(1) { animation-delay: 0.4s; }
+        .field-group:nth-child(2) { animation-delay: 0.55s; }
+        .field-group:nth-child(3) { animation-delay: 0.7s; }
+        @keyframes fieldSlide {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .field-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.65rem;
+            font-weight: 800;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(255,160,60,0.8);
+            margin-bottom: 10px;
+        }
+        .field-label-icon {
+            width: 16px;
+            height: 16px;
+            opacity: 0.7;
+        }
+
+        .field-wrapper {
+            position: relative;
+        }
+        .field-wrapper::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 2px;
+            background: rgba(255,107,0,0.25);
+            transition: background 0.3s;
+            border-radius: 2px 0 0 2px;
+        }
+        .field-wrapper:focus-within::before {
+            background: var(--orange);
+            box-shadow: 0 0 12px rgba(255,107,0,0.5);
+        }
+
+        input {
+            width: 100%;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,107,0,0.2);
+            border-left: none;
+            border-radius: 0 3px 3px 0;
+            padding: 14px 18px;
+            color: var(--white);
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            outline: none;
+            letter-spacing: 0.5px;
+        }
+        input::placeholder { color: rgba(255,255,255,0.2); font-weight: 400; }
+        input:focus {
+            background: rgba(255,107,0,0.05);
+            border-color: rgba(255,107,0,0.5);
+            box-shadow: inset 0 0 20px rgba(255,107,0,0.04), 0 0 0 1px rgba(255,107,0,0.1);
+            color: var(--white);
+        }
+        input:-webkit-autofill {
+            -webkit-box-shadow: 0 0 0px 1000px #120800 inset;
+            -webkit-text-fill-color: var(--white);
+        }
+
+        /* Decoración de campo activo */
+        .field-active-dot {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--orange);
+            opacity: 0;
+            transition: opacity 0.3s;
+            box-shadow: 0 0 8px var(--orange);
+        }
+        .field-wrapper:focus-within .field-active-dot { opacity: 1; }
+
+        /* Divisor con sello */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 28px 0;
+            opacity: 0.4;
+        }
+        .divider-line { flex: 1; height: 1px; background: rgba(255,107,0,0.4); }
+        .divider-seal { font-family: serif; font-size: 1rem; color: var(--orange); }
+
+        /* Botón épico */
+        .btn-submit {
+            position: relative;
+            width: 100%;
+            padding: 18px;
+            background: transparent;
+            border: 1px solid var(--orange);
+            border-radius: 3px;
+            color: var(--white);
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.3s;
+            animation: fieldSlide 0.6s ease 0.85s both;
+        }
+        .btn-submit::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--orange-dark) 0%, var(--orange) 50%, var(--orange-glow) 100%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        .btn-submit::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: -60%;
+            width: 40%;
+            height: 200%;
+            background: rgba(255,255,255,0.15);
+            transform: translateY(-50%) skewX(-20deg);
+            transition: left 0.5s ease;
+        }
+        .btn-submit:hover::before { opacity: 1; }
+        .btn-submit:hover::after { left: 120%; }
+        .btn-submit:hover {
+            box-shadow:
+                0 0 20px rgba(255,107,0,0.4),
+                0 0 60px rgba(255,107,0,0.2),
+                inset 0 0 20px rgba(255,255,255,0.05);
+            transform: translateY(-2px);
+        }
+        .btn-submit:active { transform: translateY(0) scale(0.98); }
+        .btn-submit span { position: relative; z-index: 1; }
+
+        /* Sello de chakra pulsante en el botón */
+        .btn-chakra {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 22px;
+            height: 22px;
+            opacity: 0.5;
+            animation: chakraSpin 3s linear infinite;
+            z-index: 1;
+        }
+        @keyframes chakraSpin { to { transform: translateY(-50%) rotate(360deg); } }
+
+        /* Mensaje de feedback */
+        #mensaje {
+            margin-top: 20px;
+            text-align: center;
+            min-height: 44px;
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            animation: fieldSlide 0.6s ease 1s both;
+        }
+
+        /* Spinner de chakra */
+        .chakra-loader {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-direction: column;
+        }
+        .chakra-loader.active { display: flex; }
+        .chakra-ring {
+            width: 40px;
+            height: 40px;
+            border: 2px solid rgba(255,107,0,0.2);
+            border-top-color: var(--orange);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        .chakra-ring-inner {
+            width: 24px;
+            height: 24px;
+            border: 2px solid rgba(255,107,0,0.2);
+            border-bottom-color: var(--orange-glow);
+            border-radius: 50%;
+            animation: spin 0.5s linear infinite reverse;
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .chakra-wrap {
+            position: relative;
+            width: 40px;
+            height: 40px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text {
+            font-size: 0.6rem;
+            letter-spacing: 4px;
+            color: rgba(255,160,60,0.8);
+            text-transform: uppercase;
+            font-family: 'Cinzel Decorative', serif;
+        }
+
+        /* Footer */
+        .card-footer-text {
+            text-align: center;
+            padding: 0 40px 28px;
+            font-size: 0.65rem;
+            letter-spacing: 2px;
+            color: rgba(255,255,255,0.2);
+            text-transform: uppercase;
+            animation: fieldSlide 0.6s ease 1.1s both;
+        }
+        .card-footer-text a { color: rgba(255,107,0,0.6); text-decoration: none; }
+        .card-footer-text a:hover { color: var(--orange); }
+
+        /* Efecto éxito */
+        @keyframes successPop {
+            0% { transform: scale(0.8); opacity: 0; }
+            60% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .success-msg { animation: successPop 0.5s ease both; color: #40ff90; }
+        .error-msg { animation: successPop 0.5s ease both; color: #ff6060; }
+
+        /* Fuego en la base del card (decorativo) */
+        .fire-base {
+            position: absolute;
+            bottom: -2px; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(to right,
+                transparent 0%,
+                var(--orange-dark) 20%,
+                var(--orange) 50%,
+                var(--orange-dark) 80%,
+                transparent 100%);
+            box-shadow: 0 0 20px rgba(255,107,0,0.5);
+            animation: firePulse 2s ease-in-out infinite;
+        }
+        @keyframes firePulse {
+            0%,100% { opacity: 0.6; transform: scaleX(0.95); }
+            50% { opacity: 1; transform: scaleX(1); }
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .card-header { padding: 28px 24px 20px; }
+            .card-body { padding: 28px 24px 24px; }
+            .card-footer-text { padding: 0 24px 24px; }
+            .card-title { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- FONDO ÉPICO -->
+<div class="bg-layer">
+    <div class="sky"></div>
+    <div class="moon"></div>
+    <canvas class="stars-canvas" id="starsCanvas"></canvas>
+
+    <!-- Montañas SVG (caras de Hokage) -->
+    <div class="mountains">
+        <svg class="mountain-back" viewBox="0 0 1440 500" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="0,500 200,80 280,200 380,40 500,160 620,20 760,140 900,60 1050,180 1200,50 1350,150 1440,100 1440,500" fill="#0d0510"/>
+        </svg>
+        <svg class="mountain-mid" viewBox="0 0 1440 400" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Caras de Hokage simplificadas -->
+            <polygon points="0,400 0,220 120,220 120,400" fill="#110810"/>
+            <polygon points="0,220 120,220 60,100" fill="#150b13"/>
+            <!-- Cara 1 -->
+            <rect x="10" y="170" width="100" height="55" fill="#1a0f18"/>
+            <ellipse cx="60" cy="168" rx="50" ry="35" fill="#1a0f18"/>
+            <rect x="25" y="180" width="16" height="10" rx="2" fill="#0a0508"/>
+            <rect x="60" y="180" width="16" height="10" rx="2" fill="#0a0508"/>
+            <!-- Cara 2 -->
+            <rect x="180" y="200" width="110" height="60" fill="#1a0f18"/>
+            <ellipse cx="235" cy="198" rx="55" ry="38" fill="#1a0f18"/>
+            <rect x="205" y="212" width="18" height="11" rx="2" fill="#0a0508"/>
+            <rect x="242" y="212" width="18" height="11" rx="2" fill="#0a0508"/>
+            <!-- Cara 3 -->
+            <rect x="380" y="180" width="100" height="60" fill="#1a0f18"/>
+            <ellipse cx="430" cy="178" rx="52" ry="36" fill="#1a0f18"/>
+            <rect x="400" y="190" width="17" height="11" rx="2" fill="#0a0508"/>
+            <rect x="435" y="190" width="17" height="11" rx="2" fill="#0a0508"/>
+            <!-- Cara 4 -->
+            <rect x="620" y="165" width="110" height="65" fill="#1a0f18"/>
+            <ellipse cx="675" cy="163" rx="58" ry="40" fill="#1a0f18"/>
+            <rect x="645" y="178" width="18" height="12" rx="2" fill="#0a0508"/>
+            <rect x="684" y="178" width="18" height="12" rx="2" fill="#0a0508"/>
+            <polygon points="0,400 1440,400 1440,280 1200,180 1050,250 900,160 750,260 600,150 450,240 300,140 150,230 0,150" fill="#110810"/>
+        </svg>
+        <svg class="mountain-front" viewBox="0 0 1440 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="0,300 0,180 180,80 350,160 500,60 700,150 900,50 1100,140 1300,70 1440,120 1440,300" fill="#0a0508"/>
+            <!-- Aldea con ventanas iluminadas -->
+            <rect x="40" y="230" width="30" height="40" fill="#120c10"/>
+            <rect x="44" y="234" width="8" height="8" fill="rgba(255,150,50,0.6)"/>
+            <rect x="56" y="234" width="8" height="8" fill="rgba(255,150,50,0.3)"/>
+            <rect x="80" y="240" width="25" height="30" fill="#120c10"/>
+            <rect x="84" y="244" width="7" height="7" fill="rgba(255,150,50,0.5)"/>
+            <rect x="140" y="225" width="35" height="45" fill="#120c10"/>
+            <rect x="144" y="230" width="8" height="8" fill="rgba(255,150,50,0.7)"/>
+            <rect x="157" y="230" width="8" height="8" fill="rgba(255,150,50,0.4)"/>
+            <rect x="1300" y="230" width="30" height="40" fill="#120c10"/>
+            <rect x="1304" y="234" width="8" height="8" fill="rgba(255,150,50,0.6)"/>
+            <rect x="1350" y="240" width="25" height="30" fill="#120c10"/>
+            <rect x="1354" y="244" width="7" height="7" fill="rgba(255,150,50,0.5)"/>
+        </svg>
+    </div>
+
+    <!-- Kanji flotantes -->
+    <div class="kanji-bg" id="kanjiBg"></div>
+
+    <!-- Partículas de chakra -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Relámpago -->
+    <div class="lightning"></div>
+</div>
+
+<!-- FORMULARIO -->
+<div class="page-wrapper">
+    <div class="seal-band">
+        <div class="seal-line"></div>
+        <div class="seal-text">Aldea Oculta de Konoha</div>
+        <div class="seal-line"></div>
+    </div>
+
+    <div class="card-main">
+        <!-- Esquinas -->
+        <div class="corner corner-tl"></div>
+        <div class="corner corner-tr"></div>
+        <div class="corner corner-bl"></div>
+        <div class="corner corner-br"></div>
+        <div class="scan-line"></div>
+
+        <!-- Header -->
+        <div class="card-header">
+            <!-- Sello Uzumaki SVG -->
+            <svg class="uzumaki-seal" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="48" fill="none" stroke="rgba(255,107,0,0.3)" stroke-width="1"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,107,0,0.2)" stroke-width="0.5"/>
+                <!-- Espiral Uzumaki -->
+                <path d="M50,50 
+                    C50,50 50,30 65,28 C80,26 88,38 84,52 C80,66 66,72 52,66 
+                    C38,60 32,44 40,32 C48,20 64,16 76,24"
+                    fill="none" stroke="#FF6B00" stroke-width="3" stroke-linecap="round"/>
+                <path d="M50,50
+                    C50,50 55,42 63,43 C71,44 74,52 70,58 C66,64 58,65 52,60
+                    C46,55 46,47 52,43"
+                    fill="none" stroke="#FF9500" stroke-width="2" stroke-linecap="round"/>
+                <!-- Triángulos externos -->
+                <polygon points="50,4 55,15 45,15" fill="rgba(255,107,0,0.6)"/>
+                <polygon points="96,50 85,45 85,55" fill="rgba(255,107,0,0.6)"/>
+                <polygon points="50,96 45,85 55,85" fill="rgba(255,107,0,0.6)"/>
+                <polygon points="4,50 15,55 15,45" fill="rgba(255,107,0,0.6)"/>
+                <!-- Puntos de los 4 elementos -->
+                <circle cx="50" cy="10" r="2" fill="#FF6B00"/>
+                <circle cx="90" cy="50" r="2" fill="#FF6B00"/>
+                <circle cx="50" cy="90" r="2" fill="#FF6B00"/>
+                <circle cx="10" cy="50" r="2" fill="#FF6B00"/>
+                <!-- Centro -->
+                <circle cx="50" cy="50" r="5" fill="rgba(255,107,0,0.8)"/>
+                <circle cx="50" cy="50" r="2" fill="#FFD700"/>
+            </svg>
+
+            <div class="village-name">木ノ葉 — Konoha Registration</div>
+            <div class="card-title">
+                Juramento Ninja
+                <span>¡INSCRÍBETE!</span>
+            </div>
+            <div class="rank-badge">
+                <div class="rank-dot"></div>
+                <div class="rank-text">Genin Recruitment Open</div>
+                <div class="rank-dot"></div>
+            </div>
+        </div>
+
+        <!-- Body / Formulario -->
+        <div class="card-body">
+            <form id="ninjaForm" onsubmit="registrar(event)" autocomplete="off">
+                <div class="field-group">
+                    <label class="field-label" for="name">
+                        <svg class="field-label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                        Nombre del Ninja
+                    </label>
+                    <div class="field-wrapper">
+                        <input type="text" id="name" placeholder="Ej. Naruto Uzumaki" required/>
+                        <div class="field-active-dot"></div>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label" for="email">
+                        <svg class="field-label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                            <polyline points="22,6 12,13 2,6"/>
+                        </svg>
+                        Correo de la Aldea
+                    </label>
+                    <div class="field-wrapper">
+                        <input type="email" id="email" placeholder="ninja@konoha.com" required/>
+                        <div class="field-active-dot"></div>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label" for="password">
+                        <svg class="field-label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                        Sello Secreto
+                    </label>
+                    <div class="field-wrapper">
+                        <input type="password" id="password" placeholder="●●●●●●●●" required/>
+                        <div class="field-active-dot"></div>
+                    </div>
+                </div>
+
+                <div class="divider">
+                    <div class="divider-line"></div>
+                    <div class="divider-seal">忍</div>
+                    <div class="divider-line"></div>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <svg class="btn-chakra" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L14.5 9.5H22L15.5 14.5L18 22L12 17L6 22L8.5 14.5L2 9.5H9.5L12 2Z" stroke="#FF6B00" stroke-width="1.5"/>
+                    </svg>
+                    <span>¡DATTEBAYO!</span>
+                </button>
+            </form>
+
+            <div id="mensaje">
+                <div class="chakra-loader" id="loader">
+                    <div class="chakra-wrap">
+                        <div class="chakra-ring"></div>
+                        <div class="chakra-ring-inner"></div>
+                    </div>
+                    <div class="loading-text">Concentrando Chakra...</div>
+                </div>
+                <div id="msgText"></div>
+            </div>
+        </div>
+
+        <div class="card-footer-text">
+            ¿Ya eres ninja? <a href="#">Inicia sesión aquí</a>
+        </div>
+
+        <div class="fire-base"></div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+    // ── ESTRELLAS ──
+    const canvas = document.getElementById('starsCanvas');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        stars = Array.from({length: 200}, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height * 0.7,
+            r: Math.random() * 1.5 + 0.3,
+            o: Math.random(),
+            speed: Math.random() * 0.015 + 0.005,
+            phase: Math.random() * Math.PI * 2
+        }));
+    }
+
+    function drawStars(t) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        stars.forEach(s => {
+            const opacity = s.o * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255,240,200,${opacity})`;
+            ctx.fill();
+        });
+        requestAnimationFrame(drawStars);
+    }
+
+    resizeCanvas();
+    requestAnimationFrame(drawStars);
+    window.addEventListener('resize', resizeCanvas);
+
+    // ── KANJI FLOTANTES ──
+    const kanji = ['忍','木','葉','火','水','土','風','雷','力','道','心','魂','術','剣','護','勝','夢','意'];
+    const kanjiBg = document.getElementById('kanjiBg');
+
+    function spawnKanji() {
+        const el = document.createElement('div');
+        el.className = 'kanji';
+        el.textContent = kanji[Math.floor(Math.random() * kanji.length)];
+        el.style.left = Math.random() * 95 + '%';
+        el.style.fontSize = (Math.random() * 100 + 60) + 'px';
+        const dur = Math.random() * 20 + 25;
+        el.style.animationDuration = dur + 's';
+        el.style.animationDelay = '0s';
+        el.style.opacity = '0';
+        kanjiBg.appendChild(el);
+        setTimeout(() => el.remove(), dur * 1000);
+    }
+
+    for (let i = 0; i < 6; i++) setTimeout(spawnKanji, i * 4000);
+    setInterval(spawnKanji, 5000);
+
+    // ── PARTÍCULAS CHAKRA ──
+    const particlesContainer = document.getElementById('particles');
+    const colors = [
+        'rgba(255,107,0,',
+        'rgba(255,200,50,',
+        'rgba(255,150,30,',
+        'rgba(0,191,255,',
+    ];
+
+    function spawnParticle() {
+        const el = document.createElement('div');
+        el.className = 'particle';
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const size = Math.random() * 4 + 1;
+        el.style.cssText = `
+            left: ${Math.random() * 100}%;
+            width: ${size}px;
+            height: ${size}px;
+            background: ${color}0.8)`;
+        if (Math.random() > 0.7) {
+            el.style.boxShadow = `0 0 ${size * 3}px ${color}0.6)`;
+        }
+        const dur = Math.random() * 8 + 6;
+        el.style.animationDuration = dur + 's';
+        el.style.animationDelay = Math.random() * 3 + 's';
+        particlesContainer.appendChild(el);
+        setTimeout(() => el.remove(), (dur + 3) * 1000);
+    }
+
+    for (let i = 0; i < 20; i++) setTimeout(spawnParticle, i * 600);
+    setInterval(spawnParticle, 1200);
+
+    // ── SUPABASE & FORMULARIO ──
+    const urlSupabase = "https://bxsnpgaecmkfgaxrquix.supabase.co";
+    const apiKeySupabase = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ4c25wZ2FlY21rZmdheHJxdWl4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0NzYyMDEsImV4cCI6MjA5MzA1MjIwMX0.SNOZiyKG7vJHXVhoTeL7Z75HKVJFEpL1zViak9hnWQI";
+    const clientSupabase = supabase.createClient(urlSupabase, apiKeySupabase);
+
+    async function registrar(e) {
+        e.preventDefault();
+        const name = document.getElementById("name").value;
+        const email = document.getElementById("email").value;
+        const password = document.getElementById("password").value;
+        const loader = document.getElementById("loader");
+        const msgText = document.getElementById("msgText");
+
+        loader.classList.add('active');
+        msgText.innerHTML = '';
+
+        try {
+            const { data, error } = await clientSupabase.auth.signUp({ email, password });
+
+            if (error) {
+                loader.classList.remove('active');
+                msgText.innerHTML = `<div class="error-msg">⚠ ${error.message}</div>`;
+                return;
+            }
+
+            const user = data.user;
+            if (!user) {
+                loader.classList.remove('active');
+                msgText.innerHTML = `<div style="color:rgba(255,200,100,0.9);animation:successPop 0.5s ease both;font-size:0.75rem;">
+                    Revisa tu correo para confirmar tu ingreso a la Aldea
+                </div>`;
+                return;
+            }
+
+            const { error: errorInsert } = await clientSupabase
+                .from("usuarios").insert([{ id: user.id, name }]);
+
+            loader.classList.remove('active');
+
+            if (errorInsert) {
+                msgText.innerHTML = `<div class="error-msg">Error en la base de datos: ${errorInsert.message}</div>`;
+                return;
+            }
+
+            msgText.innerHTML = `<div class="success-msg" style="font-size:0.8rem;line-height:1.6;">
+                ¡REGISTRO COMPLETADO!<br>
+                <span style="font-size:0.6rem;color:rgba(255,200,100,0.7);letter-spacing:2px;">Bienvenido a la Aldea de Konoha</span>
+            </div>`;
+            e.target.reset();
+
+            // Lluvia de partículas de éxito
+            for (let i = 0; i < 30; i++) {
+                setTimeout(spawnParticle, i * 100);
+            }
+
+        } catch (err) {
+            loader.classList.remove('active');
+            msgText.innerHTML = `<div class="error-msg">¡Un Genjutsu enemigo! Error inesperado.</div>`;
+            console.error(err);
+        }
+    }
+</script>
+
+<!-- ── CURSOR SHURIKEN ── -->
+<div id="cursor-shuriken">
+    <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="20,2 23,17 38,20 23,23 20,38 17,23 2,20 17,17" fill="#FF6B00" opacity="0.95"/>
+        <polygon points="20,2 23,17 38,20 23,23 20,38 17,23 2,20 17,17" fill="none" stroke="#FFD700" stroke-width="0.8"/>
+        <circle cx="20" cy="20" r="4" fill="#FFD700"/>
+        <circle cx="20" cy="20" r="2" fill="#FF6B00"/>
+        <line x1="20" y1="2" x2="20" y2="38" stroke="rgba(255,220,100,0.3)" stroke-width="0.5"/>
+        <line x1="2" y1="20" x2="38" y2="20" stroke="rgba(255,220,100,0.3)" stroke-width="0.5"/>
+    </svg>
+</div>
+<div id="cursor-trail"></div>
+
+<!-- ── PANEL DE AUDIO ── -->
+<div id="audio-panel" style="position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;align-items:center;gap:10px;background:rgba(10,5,2,0.88);border:1px solid rgba(255,107,0,0.35);border-radius:3px;padding:10px 16px;backdrop-filter:blur(12px);box-shadow:0 0 24px rgba(255,107,0,0.12);">
+    <button id="audioToggle" onclick="toggleAudio()" style="background:none;border:none;cursor:none;padding:0;display:flex;align-items:center;gap:8px;color:rgba(255,160,60,0.9);font-size:0.65rem;letter-spacing:2px;font-weight:700;text-transform:uppercase;font-family:'Nunito',sans-serif;">
+        <span id="audioIcon" style="font-size:1.1rem;">🔊</span>
+        <span id="audioLabel">Música Ninja</span>
+    </button>
+    <div style="display:flex;gap:3px;align-items:center;" id="vizBars">
+        <div style="width:3px;background:#FF6B00;border-radius:2px;animation:barDance 0.6s ease-in-out infinite 0.0s;height:10px;"></div>
+        <div style="width:3px;background:#FF6B00;border-radius:2px;animation:barDance 0.6s ease-in-out infinite 0.1s;height:16px;"></div>
+        <div style="width:3px;background:#FF6B00;border-radius:2px;animation:barDance 0.6s ease-in-out infinite 0.2s;height:8px;"></div>
+        <div style="width:3px;background:#FF6B00;border-radius:2px;animation:barDance 0.6s ease-in-out infinite 0.3s;height:14px;"></div>
+        <div style="width:3px;background:#FF6B00;border-radius:2px;animation:barDance 0.6s ease-in-out infinite 0.15s;height:6px;"></div>
+    </div>
+</div>
+
+<style>
+@keyframes barDance {
+    0%,100% { transform: scaleY(1); opacity:0.6; }
+    50% { transform: scaleY(2.2); opacity:1; }
+}
+#cursor-shuriken { position:fixed;pointer-events:none;z-index:99999;top:0;left:0;transform:translate(-50%,-50%); }
+#cursor-shuriken svg { width:32px;height:32px;animation:shurikenSpin 0.8s linear infinite;filter:drop-shadow(0 0 6px rgba(255,107,0,0.8)); }
+#cursor-shuriken.clicking svg { animation:shurikenSpin 0.15s linear infinite;filter:drop-shadow(0 0 14px rgba(255,200,0,1)); }
+@keyframes shurikenSpin { to { transform:rotate(360deg); } }
+#cursor-trail { position:fixed;pointer-events:none;z-index:99998;top:0;left:0;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle,rgba(255,150,0,0.6),transparent);transform:translate(-50%,-50%);transition:left 0.1s ease,top 0.1s ease; }
+</style>
+
+<script>
+// ── CURSOR SHURIKEN ──
+const cursorEl  = document.getElementById('cursor-shuriken');
+const trailEl   = document.getElementById('cursor-trail');
+
+document.addEventListener('mousemove', e => {
+    cursorEl.style.left  = e.clientX + 'px';
+    cursorEl.style.top   = e.clientY + 'px';
+    trailEl.style.left   = e.clientX + 'px';
+    trailEl.style.top    = e.clientY + 'px';
+});
+document.addEventListener('mousedown', () => cursorEl.classList.add('clicking'));
+document.addEventListener('mouseup',   () => cursorEl.classList.remove('clicking'));
+
+// ── AUDIO NINJA (Web Audio API) ──
+let audioCtx = null;
+let masterGain = null;
+let isPlaying = false;
+let nodes = [];
+
+function buildNinjaMusic(ctx) {
+    masterGain = ctx.createGain();
+    masterGain.gain.setValueAtTime(0.0, ctx.currentTime);
+    masterGain.gain.linearRampToValueAtTime(0.38, ctx.currentTime + 2);
+    masterGain.connect(ctx.destination);
+
+    const reverb = ctx.createConvolver();
+    const revBuf = ctx.createBuffer(2, ctx.sampleRate * 2, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) {
+        const d = revBuf.getChannelData(c);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random()*2-1) * Math.pow(1-i/d.length, 3);
+    }
+    reverb.buffer = revBuf;
+    reverb.connect(masterGain);
+
+    const delay = ctx.createDelay(1);
+    delay.delayTime.value = 0.36;
+    const delFb = ctx.createGain(); delFb.gain.value = 0.3;
+    delay.connect(delFb); delFb.connect(delay);
+    delay.connect(masterGain);
+
+    // ── Escala pentatónica japonesa: A B D E G (A menor)
+    const scale = [220, 246.94, 293.66, 329.63, 392.00,
+                   440,  493.88, 587.33, 659.25, 784.00];
+
+    // Melodía arpegio ninja
+    const melody = [440,392,440,493.88,440,392,329.63,293.66,
+                    329.63,392,440,493.88,440,392,440,0,
+                    587.33,523.25,587.33,659.25,587.33,523.25,493.88,440,
+                    493.88,440,392,329.63,293.66,246.94,220,0];
+    const dur = 0.22;
+    let t = ctx.currentTime + 0.5;
+
+    function scheduleMelody(offset) {
+        melody.forEach((freq, i) => {
+            if (freq === 0) return;
+            const osc = ctx.createOscillator();
+            const env = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, offset + i * dur);
+            env.gain.setValueAtTime(0, offset + i * dur);
+            env.gain.linearRampToValueAtTime(0.22, offset + i * dur + 0.03);
+            env.gain.exponentialRampToValueAtTime(0.001, offset + i * dur + dur * 0.9);
+            osc.connect(env); env.connect(delay); env.connect(masterGain);
+            osc.start(offset + i * dur);
+            osc.stop(offset + i * dur + dur);
+            nodes.push(osc, env);
+        });
+    }
+
+    const loopLen = melody.length * dur;
+
+    function loopMelody(start) {
+        scheduleMelody(start);
+        const tid = setTimeout(() => loopMelody(start + loopLen), (loopLen - 0.1) * 1000);
+        nodes.push({ stop: () => clearTimeout(tid) });
+    }
+    loopMelody(t);
+
+    // ── Tambor taiko (bombo) ──
+    function playTaiko(when) {
+        const buf = ctx.createBuffer(1, ctx.sampleRate * 0.4, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) {
+            d[i] = (Math.random()*2-1) * Math.pow(1 - i/d.length, 6);
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const env = ctx.createGain();
+        env.gain.setValueAtTime(0.6, when);
+        env.gain.exponentialRampToValueAtTime(0.001, when + 0.35);
+        const flt = ctx.createBiquadFilter();
+        flt.type = 'lowpass'; flt.frequency.value = 120;
+        src.connect(flt); flt.connect(env); env.connect(masterGain);
+        src.start(when); src.stop(when + 0.4);
+        nodes.push(src, env);
+    }
+
+    function playHihat(when) {
+        const buf = ctx.createBuffer(1, ctx.sampleRate * 0.08, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random()*2-1) * Math.pow(1-i/d.length, 4);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const env = ctx.createGain();
+        env.gain.setValueAtTime(0.12, when);
+        env.gain.exponentialRampToValueAtTime(0.001, when + 0.07);
+        const hp = ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=7000;
+        src.connect(hp); hp.connect(env); env.connect(masterGain);
+        src.start(when); src.stop(when + 0.1);
+        nodes.push(src, env);
+    }
+
+    const beat = 0.44;
+    const pattern = [1,0,0,1, 0,1,0,0, 1,0,0,1, 0,0,1,0];
+    let beatStart = ctx.currentTime + 0.5;
+
+    function scheduleBeat(start) {
+        pattern.forEach((hit, i) => {
+            if (hit) playTaiko(start + i * beat);
+            playHihat(start + i * beat + beat * 0.5);
+        });
+        const loopB = pattern.length * beat;
+        const tid = setTimeout(() => scheduleBeat(start + loopB), (loopB - 0.1) * 1000);
+        nodes.push({ stop: () => clearTimeout(tid) });
+    }
+    scheduleBeat(beatStart);
+
+    // ── Pad de fondo (drone atmosférico)
+    const drone = ctx.createOscillator();
+    const droneGain = ctx.createGain();
+    drone.type = 'sawtooth';
+    drone.frequency.value = 110;
+    droneGain.gain.value = 0.03;
+    const droneFilter = ctx.createBiquadFilter();
+    droneFilter.type = 'lowpass'; droneFilter.frequency.value = 300;
+    drone.connect(droneFilter); droneFilter.connect(droneGain); droneGain.connect(reverb);
+    drone.start();
+    nodes.push(drone, droneGain);
+}
+
+function stopNinjaMusic() {
+    if (!audioCtx) return;
+    if (masterGain) {
+        masterGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.8);
+    }
+    setTimeout(() => {
+        nodes.forEach(n => { try { n.stop ? n.stop() : null; } catch(e){} });
+        nodes = [];
+        if (audioCtx) { audioCtx.close(); audioCtx = null; }
+    }, 900);
+}
+
+function toggleAudio() {
+    const icon  = document.getElementById('audioIcon');
+    const label = document.getElementById('audioLabel');
+    const bars  = document.getElementById('vizBars');
+
+    if (!isPlaying) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        buildNinjaMusic(audioCtx);
+        isPlaying = true;
+        icon.textContent  = '🔈';
+        label.textContent = 'Silenciar';
+        bars.style.opacity = '1';
+        bars.querySelectorAll('div').forEach(b => b.style.animationPlayState = 'running');
+    } else {
+        stopNinjaMusic();
+        isPlaying = false;
+        icon.textContent  = '🔊';
+        label.textContent = 'Música Ninja';
+        bars.style.opacity = '0.3';
+        bars.querySelectorAll('div').forEach(b => b.style.animationPlayState = 'paused');
+    }
+}
+
+// Auto-start al primer click en la página
+document.addEventListener('click', function startOnce() {
+    if (!isPlaying) toggleAudio();
+    document.removeEventListener('click', startOnce);
+}, { once: false });
+</script>
+</body>
+</html>
